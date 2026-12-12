@@ -1,4 +1,5 @@
 #include "sys.h"
+#include "internal.h"
 #include <openkal/random.h>
 
 #include <stdlib.h>
@@ -34,7 +35,7 @@ int kal_random_fill(void* out, kal_uintptr len) {
     return kal_ok;
 }
 
-kal_uintptr kal_random_props(void) {
+kal_uintptr oke_random_props(void) {
     // NEITHER WORD IS SET, AND BOTH ABSENCES ARE STATEMENTS. The host's
     // generator does not block: it is seeded before the module is
     // instantiated, so there is no waiting-for-entropy state to report. And

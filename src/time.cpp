@@ -1,4 +1,5 @@
 #include "sys.h"
+#include "internal.h"
 #include <openkal/time.h>
 
 #include <time.h>
@@ -72,7 +73,7 @@ void kal_time_sleep(kal_duration ns) {
     while (::nanosleep(&req, &req) != 0 && oke::interrupted()) { }
 }
 
-kal_uintptr kal_time_props(void) {
+kal_uintptr oke_time_props(void) {
     // The wall clock exists -- `Date.now()` is always there -- and the
     // monotonic clock does not advance across a suspension, because
     // `performance.now()` is measured from the document's origin and a

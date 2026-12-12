@@ -1,4 +1,5 @@
 #include "sys.h"
+#include "internal.h"
 #include "handle.h"
 #include "rights.h"
 #include <openkal/fs.h>
@@ -367,7 +368,7 @@ int kal_fs_open(kal_dir base, const char* name, kal_uintptr len,
     return kal_ok;
 }
 
-void kal_fs_close_dir(kal_dir d) {
+void oke_fs_close_dir(kal_dir d) {
     const int fd = oke::unpack(d.h);
     if (fd < 0) return;
     // Before the close, because after it the number may already name another
@@ -377,7 +378,7 @@ void kal_fs_close_dir(kal_dir d) {
     ::close(fd); oke::retire(d.h);
 }
 
-void kal_fs_close_file(kal_file f) {
+void oke_fs_close_file(kal_file f) {
     const int fd = oke::unpack(f.h);
     if (fd >= 0) { ::close(fd); oke::retire(f.h); }
 }
@@ -390,7 +391,7 @@ void kal_fs_close_file(kal_file f) {
 // to the unpacking routine reads as a packed handle naming the descriptor
 // BELOW it. Nothing in a machine word can tell the two apart, so the
 // conversion exists exactly once and in this direction only.
-kal_stream kal_fs_stream(kal_file f) {
+kal_stream oke_fs_stream(kal_file f) {
     const int fd = oke::unpack(f.h);
     return kal_stream{fd < 0 ? ~static_cast<kal_uintptr>(0)
                              : static_cast<kal_uintptr>(fd)};

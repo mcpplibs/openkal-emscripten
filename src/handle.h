@@ -62,7 +62,7 @@ inline uptr pack(int fd) {
 // this function. openkal.stream's handles are bare descriptors (stream.cpp
 // states why), and src/timeout.cpp used to pass one here and wait upon the
 // descriptor below the one it then transferred upon. Owned handles --- kal_file,
-// kal_dir, kal_net_listener, kal_net_conn, kal_datagram --- are the whole of
+// kal_dir, kal_listener, kal_conn, kal_datagram --- are the whole of
 // this function's domain.
 inline int unpack(uptr h) {
     const int fd = static_cast<int>(h & kIndexMask) - 1;

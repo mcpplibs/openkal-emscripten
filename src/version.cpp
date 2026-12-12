@@ -1,5 +1,5 @@
 #include "sys.h"
-#include <openkal/version.h>
+#include "internal.h"
 
 // What this implementation says about itself before it is used. Both answers
 // are constants; openkal/version.h states why they belong to no interface.
@@ -54,11 +54,25 @@ kal_u64 kal_interfaces(void) {
     kal_u64 w = KAL_IFACE_ABORT    | KAL_IFACE_STREAM   | KAL_IFACE_MEMORY
               | KAL_IFACE_ENV      | KAL_IFACE_TIME     | KAL_IFACE_RANDOM
               | KAL_IFACE_FS       | KAL_IFACE_TERMINAL
-              | KAL_IFACE_NET      | KAL_IFACE_DATAGRAM | KAL_IFACE_TIMEOUT;
+              | KAL_IFACE_CONN     | KAL_IFACE_DATAGRAM | KAL_IFACE_TIMEOUT;
 #if defined(__EMSCRIPTEN_PTHREADS__)
     w |= KAL_IFACE_TASK;
 #endif
     return w;
+}
+
+// Each interface's properties, from the unit that implements it (openkal 0.27). openkal.task's only
+// where it is linked, as kal_interfaces says.
+kal_uintptr kal_props(kal_u64 iface) {
+    if (iface == KAL_IFACE_RANDOM)   return oke_random_props();
+    if (iface == KAL_IFACE_TIME)     return oke_time_props();
+    if (iface == KAL_IFACE_DATAGRAM) return oke_datagram_props();
+    // An address is reached, through the embedding's proxy (net.cpp).
+    if (iface == KAL_IFACE_CONN)     return oke_net_props() | KAL_CONN_PROP_ADDRESS;
+#if defined(__EMSCRIPTEN_PTHREADS__)
+    if (iface == KAL_IFACE_TASK)     return oke_task_props();
+#endif
+    return 0;
 }
 
 }

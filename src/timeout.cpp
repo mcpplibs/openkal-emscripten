@@ -76,8 +76,8 @@ kal_intptr kal_timeout_write(kal_stream s, const void* buf, kal_uintptr len,
     }
 }
 
-int kal_timeout_accept(kal_net_listener l, kal_u64 timeout_ns,
-                       kal_net_conn* out) {
+int kal_timeout_accept(kal_listener l, kal_u64 timeout_ns,
+                       kal_conn* out) {
     if (out == nullptr) return kal_err_invalid;
     const int fd = oke::unpack(l.h);
     if (fd < 0) return kal_err_invalid;

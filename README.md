@@ -16,6 +16,21 @@ translation is most of each function; what an above-libc implementation has to
 get right is the places where the C library's vocabulary and openkal's do
 **not** correspond, and those are the places the sources comment individually.
 
+## What 0.16.0 changes (openkal 0.27)
+
+openkal 0.27 converges the surface (its `docs/model.md` is the model, `docs/migration/0.27.md` the
+names), and this implementation follows it; nothing behaves differently.
+
+- **One release and one stream view** (`src/handle.cpp`): `kal_close` and `kal_stream_of` dispatch on
+  the handle's kind.
+- **One enquiry of properties** (`src/version.cpp`): `kal_props(KAL_IFACE_*)`; `openkal.task`'s where a
+  `-pthread` link provides it.
+- **`openkal.conn`** (`src/conn.cpp`): the stream shape alone, through the embedding's proxy, as
+  `openkal.net` was. A wasm module starts no program and has no local socket that carries descriptors,
+  so a pair, the message shapes and the stream with handles are `kal_err_not_supported`.
+
+The sections below use the names of the openkal each version was written against.
+
 ## What 0.15.1 corrects
 
 `kal_env_var` compares the name it is given with each entry of `environ` in
@@ -73,7 +88,7 @@ Twelve of the sixteen interfaces, in whole:
 | `openkal.random` | `getentropy`, which is the host's cryptographic generator and not MEMFS's `/dev/urandom` |
 | `openkal.fs` | MEMFS, with one preopen at `/`; a name held open is removed at once; a name with every link followed is the one MEMFS keeps for a descriptor of it; locks, capacity, a rename that does not replace and a rendezvous at a name are withheld by the property word |
 | `openkal.terminal` | a standard stream is a terminal when the host says so (node's `tty.isatty`; never in a browser), because the C library answers for its own device even under a pipe; a terminal obeys control sequences |
-| `openkal.net` | the calls are real and the transport is a WebSocket proxy; `kal_net_props` claims nothing, and a rendezvous at a name is not supported |
+| `openkal.conn` | the stream shape: the calls are real and the transport is a WebSocket proxy; `kal_props(KAL_IFACE_CONN)` claims an address and nothing else, a rendezvous at a name, a pair, the message shapes and the stream with handles are not supported |
 | `openkal.datagram` | the same |
 | `openkal.timeout` | `poll` and then the operation; the granularity is `poll`'s millisecond, not the clock's |
 

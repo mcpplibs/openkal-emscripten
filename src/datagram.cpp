@@ -1,4 +1,5 @@
 #include "sys.h"
+#include "internal.h"
 #include "handle.h"
 #include <openkal/datagram.h>
 
@@ -8,7 +9,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-// DATAGRAMS ARE PROVIDED FOR THE SAME REASON `openkal.net` IS, and with the
+// DATAGRAMS ARE PROVIDED FOR THE SAME REASON `openkal.conn` IS, and with the
 // same honesty about what is beneath them: Emscripten implements the calls,
 // and what carries the bytes is whatever the host was configured to proxy.
 //
@@ -133,7 +134,7 @@ kal_intptr kal_datagram_recv_from(kal_datagram d, void* buf, kal_uintptr len,
     }
 }
 
-void kal_datagram_close(kal_datagram d) {
+void oke_datagram_close(kal_datagram d) {
     const int fd = oke::unpack(d.h);
     if (fd >= 0) { ::close(fd); oke::retire(d.h); }
 }
@@ -141,6 +142,6 @@ void kal_datagram_close(kal_datagram d) {
 // NEITHER WORD IS CLAIMED. IPv6 for the reason net.cpp gives, and broadcast
 // because there is no local segment to broadcast on: the module's peer is a
 // proxy, and a datagram to a broadcast address reaches it and stops.
-kal_uintptr kal_datagram_props(void) { return 0u; }
+kal_uintptr oke_datagram_props(void) { return 0u; }
 
 }

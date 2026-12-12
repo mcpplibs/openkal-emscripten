@@ -1,6 +1,7 @@
 #include "sys.h"
+#include "internal.h"
 #include "handle.h"
-#include <openkal/net.h>
+#include <openkal/conn.h>
 
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -20,11 +21,11 @@
 // Clause 6.2's three times decide the treatment. Absence at link would be
 // false: the calls exist. A capability word is the mechanism for "how does it
 // behave within an interface it provides", and that is exactly this
-// situation -- so the interface is provided, `kal_net_props` reports what the
+// situation -- so the interface is provided, `oke_net_props` reports what the
 // transport can do, and each call returns the condition the host produced
 // rather than a manufactured one.
 //
-// THE ALTERNATIVE WAS CONSIDERED AND IS WORSE. Omitting `openkal.net` would
+// THE ALTERNATIVE WAS CONSIDERED AND IS WORSE. Omitting `openkal.conn` (`openkal.net` before 0.27) would
 // make a program that speaks to a WebSocket-proxied server fail to LINK on the
 // one platform where that is the normal way to reach a network.
 namespace {
@@ -90,7 +91,7 @@ int family_of(const kal_endpoint* e) {
 
 extern "C" {
 
-int kal_net_connect(const kal_endpoint* to, kal_net_conn* out) {
+int oke_net_connect(const kal_endpoint* to, kal_conn* out) {
     if (to == nullptr || out == nullptr) return kal_err_invalid;
     sockaddr_storage ss{};
     socklen_t len = 0;
@@ -108,7 +109,7 @@ int kal_net_connect(const kal_endpoint* to, kal_net_conn* out) {
     return kal_ok;
 }
 
-int kal_net_listen(const kal_endpoint* local, kal_net_listener* out) {
+int oke_net_listen(const kal_endpoint* local, kal_listener* out) {
     if (local == nullptr || out == nullptr) return kal_err_invalid;
     sockaddr_storage ss{};
     socklen_t len = 0;
@@ -129,7 +130,7 @@ int kal_net_listen(const kal_endpoint* local, kal_net_listener* out) {
     return kal_ok;
 }
 
-int kal_net_accept(kal_net_listener l, kal_net_conn* out) {
+int oke_net_accept(kal_listener l, kal_conn* out) {
     if (out == nullptr) return kal_err_invalid;
     const int fd = oke::unpack(l.h);
     if (fd < 0) return kal_err_invalid;
@@ -142,16 +143,16 @@ int kal_net_accept(kal_net_listener l, kal_net_conn* out) {
 }
 
 // A CONNECTION'S STREAM IS A BARE DESCRIPTOR, and this is the second and last
-// place the two handle disciplines meet. See kal_fs_stream for the whole of
+// place the two handle disciplines meet. See oke_fs_stream for the whole of
 // the reason; the rule is that the conversion is one-way and exists once per
 // owned kind.
-kal_stream kal_net_stream(kal_net_conn c) {
+kal_stream oke_net_stream(kal_conn c) {
     const int fd = oke::unpack(c.h);
     return kal_stream{fd < 0 ? ~static_cast<kal_uintptr>(0)
                              : static_cast<kal_uintptr>(fd)};
 }
 
-int kal_net_peer(kal_net_conn c, kal_endpoint* out) {
+int oke_net_peer(kal_conn c, kal_endpoint* out) {
     const int fd = oke::unpack(c.h);
     if (fd < 0 || out == nullptr) return kal_err_invalid;
     sockaddr_storage ss{};
@@ -161,7 +162,7 @@ int kal_net_peer(kal_net_conn c, kal_endpoint* out) {
     return from_sockaddr(&ss, out) ? kal_ok : kal_err_not_supported;
 }
 
-int kal_net_local(kal_net_conn c, kal_endpoint* out) {
+int oke_net_local(kal_conn c, kal_endpoint* out) {
     const int fd = oke::unpack(c.h);
     if (fd < 0 || out == nullptr) return kal_err_invalid;
     sockaddr_storage ss{};
@@ -171,7 +172,7 @@ int kal_net_local(kal_net_conn c, kal_endpoint* out) {
     return from_sockaddr(&ss, out) ? kal_ok : kal_err_not_supported;
 }
 
-int kal_net_listener_local(kal_net_listener l, kal_endpoint* out) {
+int oke_net_listener_local(kal_listener l, kal_endpoint* out) {
     const int fd = oke::unpack(l.h);
     if (fd < 0 || out == nullptr) return kal_err_invalid;
     sockaddr_storage ss{};
@@ -181,7 +182,7 @@ int kal_net_listener_local(kal_net_listener l, kal_endpoint* out) {
     return from_sockaddr(&ss, out) ? kal_ok : kal_err_not_supported;
 }
 
-int kal_net_shutdown(kal_net_conn c, int direction) {
+int oke_net_shutdown(kal_conn c, int direction) {
     const int fd = oke::unpack(c.h);
     if (fd < 0) return kal_err_invalid;
     int how;
@@ -195,12 +196,12 @@ int kal_net_shutdown(kal_net_conn c, int direction) {
     return kal_ok;
 }
 
-void kal_net_close(kal_net_conn c) {
+void oke_net_close(kal_conn c) {
     const int fd = oke::unpack(c.h);
     if (fd >= 0) { ::close(fd); oke::retire(c.h); }
 }
 
-void kal_net_close_listener(kal_net_listener l) {
+void oke_net_close_listener(kal_listener l) {
     const int fd = oke::unpack(l.h);
     if (fd >= 0) { ::close(fd); oke::retire(l.h); }
 }
@@ -217,19 +218,19 @@ void kal_net_close_listener(kal_net_listener l) {
 //              the end of input would wait for ever. This is precisely the
 //              condition the specification says must not be reported as
 //              working.
-kal_uintptr kal_net_props(void) { return 0u; }
+kal_uintptr oke_net_props(void) { return 0u; }
 
 // A RENDEZVOUS AT A NAME (version 0.17) IS NOT AVAILABLE HERE. The sockets of
 // this C library are a WebSocket proxy's, which carries a host and a port and
 // has no socket bound to a name in a directory, so no directory claims
 // KAL_FS_PROP_LOCAL_ENDPOINT (fs.cpp) and a call is kal_err_not_supported, as
 // clause 6.2 requires of a call upon one that does not claim it.
-int kal_net_listen_at(kal_dir, const char* name, kal_uintptr, kal_net_listener* out) {
+int oke_net_listen_at(kal_dir, const char* name, kal_uintptr, kal_listener* out) {
     if (name == nullptr || out == nullptr) return kal_err_invalid;
     return kal_err_not_supported;
 }
 
-int kal_net_connect_at(kal_dir, const char* name, kal_uintptr, kal_net_conn* out) {
+int oke_net_connect_at(kal_dir, const char* name, kal_uintptr, kal_conn* out) {
     if (name == nullptr || out == nullptr) return kal_err_invalid;
     return kal_err_not_supported;
 }

@@ -31,7 +31,7 @@
 // run time by anything this package can ask.
 //
 // The `threads` feature is therefore where the decision is made -- beside the
-// rest of the link -- and `kal_task_props` reports the consequence. The
+// rest of the link -- and `oke_task_props` reports the consequence. The
 // interface is PROVIDED either way: clause 6.2's third time is a capability
 // word read before use, and withholding KAL_TASK_PROP_PARALLEL while
 // `kal_task_start` reports kal_err_not_supported is that mechanism. Providing
@@ -238,7 +238,7 @@ int kal_task_wake(const kal_u32* word, kal_uintptr count, kal_uintptr* woken) {
     return kal_ok;
 }
 
-kal_uintptr kal_task_props(void) {
+kal_uintptr oke_task_props(void) {
     // PARALLEL and WAIT_TIMEOUT are claimed because the wasm atomics
     // intrinsics above answer them. THREAD_LOCAL is claimed because
     // `-pthread` makes `thread_local` real on this platform.

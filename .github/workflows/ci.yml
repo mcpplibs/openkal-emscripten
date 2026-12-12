@@ -321,7 +321,7 @@ jobs:
           awk '/^# openkal\./{g=substr($2,9); next} /^kal_/{print g" "$0}' \
             .spec/SURFACE.txt > /tmp/grouped.txt
           fail=0
-          for g in version abort stream memory env time random fs terminal net datagram timeout; do
+          for g in version abort stream memory env time random fs terminal conn datagram timeout; do
             missing=""
             while read -r s; do
               grep -qx "$s" /tmp/exported.txt || missing="$missing $s"
@@ -403,7 +403,7 @@ jobs:
           int main() {
             // KAL_TASK_PROP_PARALLEL is bit 1 (openkal/task.h); a macro does not
             // cross a module.
-            if ((kal_task_props() & 2u) == 0) return 2;
+            if ((kal::task::properties().bits & 2u) == 0) return 2;
             char here = 0;
             void* base = nullptr;
             kal_uintptr size = 0;
